@@ -1,35 +1,13 @@
-import { NextResponse } from "next/server";
+import { proxyBackendGet } from "@/lib/server/proxy-backend-get";
 
-import { getApiBaseUrl } from "@/lib/api";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.toString();
 
-  try {
-    const response = await fetch(
-      `${getApiBaseUrl()}/search/universities${query ? `?${query}` : ""}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-        },
-        cache: "no-store",
-      },
-    );
-
-    const data = await response.json();
-
-    return NextResponse.json(data, {
-      status: response.status,
-    });
-  } catch {
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Unable to search universities.",
-      },
-      { status: 503 },
-    );
-  }
+  return proxyBackendGet(
+    `/search/universities${query ? `?${query}` : ""}`,
+    "Unable to search universities.",
+  );
 }

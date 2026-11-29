@@ -134,7 +134,7 @@ export function MyApplications({
             Track materials, deadlines, and next actions.
           </p>
         </div>
-        <Link href="/search" className={primaryButton}>
+        <Link href="/explore" className={primaryButton}>
           + Add application
         </Link>
       </div>
@@ -142,7 +142,7 @@ export function MyApplications({
       {applications.length === 0 ? (
         <EmptyState
           text="You haven't started any applications yet."
-          href="/search"
+          href="/explore"
           linkLabel="Find a program in Explore"
         />
       ) : (

@@ -5,15 +5,15 @@ import { SearchPageContent } from "@/components/search/search-page-content";
 import { renderProtectedApplicationPage } from "@/lib/auth/protected-page";
 
 export const metadata: Metadata = {
-  title: "Search",
-  description: "Search graduate programs and universities.",
+  title: "Explore",
+  description: "Find graduate programs and universities.",
 };
 
-export default function SearchPage() {
-  return renderProtectedApplicationPage("/search", () => (
+export default function ExplorePage() {
+  return renderProtectedApplicationPage("/explore", () => (
     <main className="flex-1">
       <ApplicationPageHeader
-        title="Search"
+        title="Explore"
         description="Find graduate programs and universities."
       />
 

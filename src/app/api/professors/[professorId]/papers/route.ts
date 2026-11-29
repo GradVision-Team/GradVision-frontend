@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { proxyBackendGet } from "@/lib/server/proxy-backend-get";
 
-import { getApiBaseUrl } from "@/lib/api";
+export const dynamic = "force-dynamic";
 
 type RouteContext = {
   params: Promise<{
@@ -14,30 +14,8 @@ export async function GET(
 ) {
   const { professorId } = await context.params;
 
-  try {
-    const response = await fetch(
-      `${getApiBaseUrl()}/professors/${professorId}/papers`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-        },
-        cache: "no-store",
-      },
-    );
-
-    const data = await response.json();
-
-    return NextResponse.json(data, {
-      status: response.status,
-    });
-  } catch {
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Unable to load papers.",
-      },
-      { status: 503 },
-    );
-  }
+  return proxyBackendGet(
+    `/professors/${professorId}/papers`,
+    "Unable to load papers.",
+  );
 }
