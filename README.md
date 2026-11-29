@@ -40,7 +40,7 @@ Shared pieces live in `src/components/states/`:
 | Something is loading | `<Skeleton />`, `<ListSkeleton />`, `<PageSkeleton />`, or `<Spinner />` (inside buttons) |
 | A request failed (client component) | `<ErrorState message={...} onRetry={...} />` |
 | Form error (login, signup) | `<FormError message={error} />` |
-| Nothing to show yet | `<EmptyState text="..." href="/explore" linkLabel="..." />` |
+| Nothing to show yet | `<EmptyState text="..." href="/search" linkLabel="..." />` |
 
 Next.js also shows these automatically:
 

@@ -181,7 +181,7 @@ export function StatementsCard({
       {applications.length === 0 ? (
         <EmptyState
           text="No applications yet. Start one to link your statement here."
-          href="/explore"
+          href="/search"
           linkLabel="Find a program in Explore"
         />
       ) : (

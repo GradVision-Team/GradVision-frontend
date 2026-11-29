@@ -320,7 +320,7 @@ export async function searchUniversities(filters: {
   params.set("offset", "0");
 
   const response = await fetch(
-    `${getApiBaseUrl()}/search/universities?${params.toString()}`,
+    `/api/search/universities?${params.toString()}`,
     {
       method: "GET",
       headers: {
@@ -341,7 +341,7 @@ export async function getProfessors(
   universityId: number,
 ): Promise<Professor[]> {
   const response = await fetch(
-    `${getApiBaseUrl()}/search/professors?university_id=${universityId}`,
+    `/api/search/professors?university_id=${universityId}`,
     {
       method: "GET",
       headers: {
@@ -362,7 +362,7 @@ export async function getProfessorPapers(
   professorId: number,
 ): Promise<Paper[]> {
   const response = await fetch(
-    `${getApiBaseUrl()}/professors/${professorId}/papers`,
+    `/api/professors/${professorId}/papers`,
     {
       method: "GET",
       headers: {
@@ -423,7 +423,7 @@ export async function searchPrograms(filters: {
   }
 
   const response = await fetch(
-    `${getApiBaseUrl()}/search/programs?${params.toString()}`,
+    `/api/search/programs?${params.toString()}`,
     {
       headers: {
         Accept: "application/json",

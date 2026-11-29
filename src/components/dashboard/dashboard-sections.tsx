@@ -28,7 +28,7 @@ export function ApplicationProgress({ data }: { data: DashboardData }) {
       {data.applications.length === 0 ? (
         <EmptyState
           text="No applications yet. Start one to track your progress."
-          href="/explore"
+          href="/search"
           linkLabel="Find programs"
         />
       ) : (
@@ -104,7 +104,7 @@ export function SavedResearch({ data }: { data: DashboardData }) {
         id="saved-title"
         title="Saved research"
         action={
-          <Link href="/explore" className="text-[11px] font-bold hover:underline">
+          <Link href="/search" className="text-[11px] font-bold hover:underline">
             Open library &rarr;
           </Link>
         }
