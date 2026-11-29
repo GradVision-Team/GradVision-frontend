@@ -26,7 +26,7 @@ export class ApiRequestError extends Error {
 const DEFAULT_DEV_API_URL = "http://localhost:8000/api";
 
 /** Production FastAPI default (used when NEXT_PUBLIC_API_URL is unset in production). */
-const DEFAULT_PROD_API_URL = "https://gradvision-backend.onrender.com/api";
+const DEFAULT_PROD_API_URL = "https://gradvision-backend.fastapicloud.dev/api";
 
 /**
  * Server-side FastAPI base URL (must end with `/api`).
