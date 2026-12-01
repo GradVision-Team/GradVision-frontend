@@ -22,7 +22,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-/** Local FastAPI default (used when NEXT_PUBLIC_API_URL is unset in development). */
+/** Local FastAPI default (used when API_URL is unset in development). */
 const DEFAULT_DEV_API_URL = "http://localhost:8000/api";
 
 /** Production FastAPI default (used when NEXT_PUBLIC_API_URL is unset in production). */
