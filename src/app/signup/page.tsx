@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <AuthPageShell tagline="Start planning your future today">
+    <AuthPageShell
+      heading="Create account"
+      tagline="Start planning your future today"
+    >
       <SignupForm />
     </AuthPageShell>
   );

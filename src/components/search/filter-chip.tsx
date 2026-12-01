@@ -12,10 +12,11 @@ export function FilterChip({ label, onRemove }: FilterChipProps) {
     <button
       type="button"
       onClick={onRemove}
-      className="flex items-center gap-3 rounded-xl bg-[var(--burgundy)] px-1.5 py-1 text-1x.4 text-[var(--white)]"
+      aria-label={`Remove filter ${label}`}
+      className="flex items-center gap-3 rounded-xl bg-[var(--burgundy)] px-1.5 py-1 text-sm text-[var(--white)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]"
     >
-      {label}
-      <X className="size-4" />
+      <span aria-hidden>{label}</span>
+      <X className="size-4" aria-hidden />
     </button>
   );
 }

@@ -18,7 +18,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const showRegisteredMessage = registered === "1";
 
   return (
-    <AuthPageShell tagline="Start planning your future today">
+    <AuthPageShell
+      heading="Sign in"
+      tagline="Start planning your future today"
+    >
       <LoginForm showRegisteredMessage={showRegisteredMessage} />
     </AuthPageShell>
   );
