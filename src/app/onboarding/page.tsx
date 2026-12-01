@@ -49,10 +49,7 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <AuthPageShell
-      heading="Get started"
-      tagline="Let's build your GradVision"
-    >
+    <AuthPageShell tagline="Let's build your GradVision">
       <OnboardingWizard />
     </AuthPageShell>
   );
