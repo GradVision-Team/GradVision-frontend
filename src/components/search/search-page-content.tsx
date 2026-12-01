@@ -42,6 +42,12 @@ const LOCATION_OPTIONS = [
   "San Francisco",
 ];
 
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]";
+
+/** Secondary text on cream cards — darkened for WCAG AA on #fff3c5 */
+const secondaryOnCream = "text-[#4a5f73]";
+
 export function SearchPageContent() {
   const [query, setQuery] = useState("");
 
@@ -217,33 +223,37 @@ export function SearchPageContent() {
   }
 
   return (
-    <section className="space-y-5 p-6">
+    <section className="space-y-5 p-4 md:p-6">
       <form
         onSubmit={handleSearch}
         className="flex w-full items-center gap-3"
       >
         <div className="relative flex-1">
+          <label htmlFor="program-search" className="sr-only">
+            Search programs
+          </label>
           <input
+            id="program-search"
             value={query}
             onChange={(event) =>
               setQuery(event.target.value)
             }
             placeholder="Search Programs..."
-            className="w-full rounded-full border border-[var(--blue)] bg-transparent px-5 py-2 pr-12 text-[var(--blue)] outline-none"
+            className={`w-full rounded-full border border-[var(--blue)] bg-transparent px-5 py-2 pr-12 text-[var(--blue)] outline-none ${focusRing}`}
           />
 
           <button
             type="submit"
             disabled={loading}
             aria-label="Search programs"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--blue)]"
+            className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-full text-[var(--blue)] ${focusRing}`}
           >
-            <Search className="size-5" />
+            <Search className="size-5" aria-hidden />
           </button>
         </div>
       </form>
 
-      <div className="grid grid-cols-[175px_minmax(0,1fr)] gap-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[175px_minmax(0,1fr)]">
         <aside className="h-fit bg-[#fff3c5] text-[var(--blue)]">
           <h2 className="bg-[#dfc35d] px-2 py-1 text-xl">
             Filters
@@ -251,7 +261,7 @@ export function SearchPageContent() {
 
           <div className="space-y-4 px-2 py-4">
             <fieldset>
-              <legend className="mb-2 text-x1">
+              <legend className="mb-2 text-xl">
                 Program Type
               </legend>
 
@@ -277,7 +287,7 @@ export function SearchPageContent() {
             </fieldset>
 
             <fieldset>
-              <legend className="mb-2 text-x1">
+              <legend className="mb-2 text-xl">
                 Location
               </legend>
 
@@ -304,7 +314,7 @@ export function SearchPageContent() {
           </div>
         </aside>
 
-        <main className="min-w-0">
+        <div className="min-w-0">
           <div className="mb-2 flex flex-wrap gap-3">
             {degreeType.map((selectedDegree) => {
               const option = DEGREE_OPTIONS.find(
@@ -337,7 +347,9 @@ export function SearchPageContent() {
           </div>
 
           {error && (
-            <p className="mb-4 text-red-600">{error}</p>
+            <p className="mb-4 text-red-600" role="alert">
+              {error}
+            </p>
           )}
 
           {!loading &&
@@ -366,7 +378,7 @@ export function SearchPageContent() {
               />
             ))}
           </div>
-        </main>
+        </div>
       </div>
     </section>
   );
@@ -388,55 +400,60 @@ export function ProgramResultCard({
       : null;
 
   return (
-    <article className="relative min-h-[150px] border-l-4 border-[var(--gold)] bg-[#fff3c5] px-6 py-3">
-      <button
-        type="button"
-        onClick={() => {
-          void onSave?.(result.program_id);
-        }}
-        aria-label={
-          saved ? "Remove saved program" : "Save program"
-        }
-        className="absolute right-5 top-4 flex size-10 items-center justify-center rounded-full bg-[var(--burgundy)] text-[var(--white)] hover:opacity-90"
-      >
-        <Heart
-          className="size-6"
-          fill={saved ? "currentColor" : "none"}
-          strokeWidth={2}
-        />
-      </button>
+    <article className="min-h-[150px] border-l-4 border-[var(--gold)] bg-[#fff3c5] px-4 py-3 sm:px-6">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-serif text-xl leading-tight text-[var(--blue)] sm:text-2xl">
+            {result.university.university_name}
+          </h2>
 
-      <p className="absolute right-6 top-15 text-xl text-[var(--blue)]">
-        {result.match_score}% Match
-      </p>
+          <p className="mt-1 text-base text-[var(--blue)] sm:text-xl">
+            <em>
+              {result.university.location ??
+                "Location unavailable"}
+            </em>
 
-      <div className="pr-36">
-        <h2 className="font-serif text-2xl leading-tight text-[var(--blue)]">
-          {result.university.university_name}
-        </h2>
+            <span className="ml-4 sm:ml-8">
+              {result.degree_type}
+              {duration !== null
+                ? ` - ${duration} Years`
+                : ""}
+            </span>
+          </p>
 
-        <p className="mt-1 text-xl text-[var(--blue)]">
-          <em>
-            {result.university.location ??
-              "Location unavailable"}
-          </em>
+          <p className="mt-2 text-base text-[var(--blue)] sm:text-xl">
+            {result.program_name}
+          </p>
+        </div>
 
-          <span className="ml-8">
-            {result.degree_type}
-            {duration !== null
-              ? ` - ${duration} Years`
-              : ""}
-          </span>
-        </p>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              void onSave?.(result.program_id);
+            }}
+            aria-label={
+              saved ? "Remove saved program" : "Save program"
+            }
+            className={`flex size-10 items-center justify-center rounded-full bg-[var(--burgundy)] text-[var(--white)] hover:opacity-90 ${focusRing}`}
+          >
+            <Heart
+              className="size-6"
+              fill={saved ? "currentColor" : "none"}
+              strokeWidth={2}
+              aria-hidden
+            />
+          </button>
 
-        <p className="mt-2 text-xl text-[var(--blue)]">
-          {result.program_name}
-        </p>
+          <p className="text-right text-base text-[var(--blue)] sm:text-xl">
+            {result.match_score}% Match
+          </p>
+        </div>
       </div>
 
       <div className="mt-5 space-y-2">
         {result.professors.length === 0 && (
-          <p className="text-lg text-[#637c9d]">
+          <p className={`text-lg ${secondaryOnCream}`}>
             No professors found.
           </p>
         )}
@@ -451,10 +468,12 @@ export function ProgramResultCard({
               professor.professor_id
             ] ?? [];
 
+          const papersPanelId = `professor-papers-${professor.professor_id}`;
+
           return (
             <div
               key={professor.professor_id}
-              className="grid grid-cols-[220px_1fr] gap-x-6 gap-y-2 text-lg"
+              className="grid grid-cols-1 gap-x-6 gap-y-1 text-base sm:grid-cols-[minmax(0,220px)_1fr] sm:text-lg"
             >
               <button
                 type="button"
@@ -464,12 +483,13 @@ export function ProgramResultCard({
                   )
                 }
                 aria-expanded={isExpanded}
-                className="text-left font-bold text-[var(--blue)] underline-offset-2 hover:underline"
+                aria-controls={papersPanelId}
+                className={`text-left font-bold text-[var(--blue)] underline-offset-2 hover:underline ${focusRing}`}
               >
                 {professor.name}
               </button>
 
-              <span className="text-[#637c9d]">
+              <span className={secondaryOnCream}>
                 Research:{" "}
                 {professor.research_interests?.join(
                   ", ",
@@ -478,7 +498,10 @@ export function ProgramResultCard({
               </span>
 
               {isExpanded && (
-                <div className="col-span-2 max-h-48 overflow-y-auto rounded border bg-[#fff3c5] border-[var(--blue)] p-3 text-base">
+                <div
+                  id={papersPanelId}
+                  className="col-span-full max-h-48 overflow-y-auto rounded border border-[var(--blue)] bg-[#fff3c5] p-3 text-base"
+                >
                   {loadingProfessorId ===
                     professor.professor_id && (
                     <p className="text-[var(--blue)]">
@@ -502,7 +525,7 @@ export function ProgramResultCard({
                       </p>
 
                       {paper.publication_date && (
-                        <p className="text-sm text-gray-600">
+                        <p className={`text-sm ${secondaryOnCream}`}>
                           Published:{" "}
                           {paper.publication_date}
                         </p>
@@ -513,7 +536,7 @@ export function ProgramResultCard({
                           href={paper.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-sm text-[var(--blue)] underline"
+                          className={`text-sm text-[var(--blue)] underline ${focusRing}`}
                         >
                           View paper
                         </a>
