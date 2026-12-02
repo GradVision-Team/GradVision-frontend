@@ -388,7 +388,7 @@ export type SearchProgramResult = {
   funding_available: boolean;
   program_start: number | null;
   program_end: number | null;
-  match_score: number;
+  match_score: number | null;
   next_deadline: string | null;
   university: {
     university_id: number;
@@ -423,7 +423,7 @@ export async function searchPrograms(filters: {
   }
 
   const response = await fetch(
-    `${getApiBaseUrl()}/search/programs?${params.toString()}`,
+    `/api/auth/search/programs?${params.toString()}`,
     {
       headers: {
         Accept: "application/json",
@@ -446,7 +446,7 @@ type SavedProgramSummary = {
 };
 
 export async function getSavedProgramIds(): Promise<number[]> {
-  const response = await fetch("/api/saved-programs", {
+  const response = await fetch("/api/auth/saved-programs", {
     method: "GET",
     headers: {
       Accept: "application/json",
@@ -469,7 +469,7 @@ export async function getSavedProgramIds(): Promise<number[]> {
 export async function saveProgram(
   programId: number,
 ): Promise<void> {
-  const response = await fetch("/api/saved-programs", {
+  const response = await fetch("/api/auth/saved-programs", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -481,7 +481,19 @@ export async function saveProgram(
   });
 
   if (!response.ok) {
-    throw new ApiRequestError("Unable to save program.");
+    const data = await response.json().catch(() => null);
+
+    const message =
+      typeof data?.detail === "string"
+        ? data.detail
+        : typeof data?.error === "string"
+          ? data.error
+          : "Unable to save program.";
+
+    throw new ApiRequestError(
+      `${message} (HTTP ${response.status}, program ${programId})`,
+      response.status,
+    );
   }
 }
 
@@ -489,7 +501,7 @@ export async function unsaveProgram(
   programId: number,
 ): Promise<void> {
   const response = await fetch(
-    `/api/saved-programs/${programId}`,
+    `/api/auth/saved-programs/${programId}`,
     {
       method: "DELETE",
       headers: {
@@ -499,8 +511,18 @@ export async function unsaveProgram(
   );
 
   if (!response.ok) {
+    const data = await response.json().catch(() => null);
+
+    const message =
+      typeof data?.detail === "string"
+        ? data.detail
+        : typeof data?.error === "string"
+          ? data.error
+          : "Unable to remove saved program.";
+
     throw new ApiRequestError(
-      "Unable to remove saved program.",
+      `${message} (HTTP ${response.status}, program ${programId})`,
+      response.status,
     );
   }
 }

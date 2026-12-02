@@ -38,8 +38,8 @@ const DEGREE_OPTIONS: {
 
 const LOCATION_OPTIONS = [
   "San Diego",
-  "Los Angeles",
-  "San Francisco",
+  "Stanford",
+  "Cambridge",
 ];
 
 export function SearchPageContent() {
@@ -59,6 +59,9 @@ export function SearchPageContent() {
     number[]
   >([]);
 
+  const [savedProgramsLoaded, setSavedProgramsLoaded] =
+  useState(false);
+
   const [expandedProfessorId, setExpandedProfessorId] =
     useState<number | null>(null);
 
@@ -71,22 +74,6 @@ export function SearchPageContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function loadSavedPrograms() {
-      try {
-        const savedIds = await getSavedProgramIds();
-        setSavedProgramIds(savedIds);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load saved programs.",
-        );
-      }
-    }
-
-    void loadSavedPrograms();
-  }, []);
 
   async function runSearch(
     nextDegreeTypes = degreeType,
@@ -108,7 +95,11 @@ export function SearchPageContent() {
             : undefined,
       });
 
+      const savedIds = await getSavedProgramIds();
+
+      setSavedProgramIds(savedIds);
       setPrograms(results);
+
     } catch (err) {
       setError(
         err instanceof Error
@@ -407,7 +398,9 @@ export function ProgramResultCard({
       </button>
 
       <p className="absolute right-6 top-15 text-xl text-[var(--blue)]">
-        {result.match_score}% Match
+        {result.match_score === null
+          ? "Match unavailable"
+          : `${result.match_score}% Match`}
       </p>
 
       <div className="pr-36">
