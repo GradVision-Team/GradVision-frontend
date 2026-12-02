@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Heart, Search } from "lucide-react";
 
@@ -38,8 +38,8 @@ const DEGREE_OPTIONS: {
 
 const LOCATION_OPTIONS = [
   "San Diego",
-  "Los Angeles",
-  "San Francisco",
+  "Stanford",
+  "Cambridge",
 ];
 
 const focusRing =
@@ -77,22 +77,6 @@ export function SearchPageContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function loadSavedPrograms() {
-      try {
-        const savedIds = await getSavedProgramIds();
-        setSavedProgramIds(savedIds);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load saved programs.",
-        );
-      }
-    }
-
-    void loadSavedPrograms();
-  }, []);
 
   async function runSearch(
     nextDegreeTypes = degreeType,
@@ -114,7 +98,11 @@ export function SearchPageContent() {
             : undefined,
       });
 
+      const savedIds = await getSavedProgramIds();
+
+      setSavedProgramIds(savedIds);
       setPrograms(results);
+
     } catch (err) {
       setError(
         err instanceof Error
@@ -446,7 +434,9 @@ export function ProgramResultCard({
           </button>
 
           <p className="text-right text-base text-[var(--blue)] sm:text-xl">
-            {result.match_score}% Match
+            {result.match_score === null
+              ? "Match unavailable"
+              : `${result.match_score}% Match`}
           </p>
         </div>
       </div>
