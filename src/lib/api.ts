@@ -445,6 +445,10 @@ type SavedProgramSummary = {
   program_id: number;
 };
 
+type ApplicationSummary = {
+  program_id: number;
+};
+
 export async function getSavedProgramIds(): Promise<number[]> {
   const response = await fetch("/api/saved-programs", {
     method: "GET",
@@ -464,6 +468,58 @@ export async function getSavedProgramIds(): Promise<number[]> {
     (await response.json()) as SavedProgramSummary[];
 
   return programs.map((program) => program.program_id);
+}
+
+export async function getApplicationProgramIds(): Promise<number[]> {
+  const response = await fetch("/api/applications", {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      "Unable to load applications.",
+    );
+  }
+
+  const applications =
+    (await response.json()) as ApplicationSummary[];
+
+  return applications.map((application) => application.program_id);
+}
+
+export async function createApplication(
+  programId: number,
+): Promise<void> {
+  const response = await fetch("/api/applications", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      program_id: programId,
+    }),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+
+    const message =
+      typeof data?.detail === "string"
+        ? data.detail
+        : typeof data?.error === "string"
+          ? data.error
+          : "Unable to start application.";
+
+    throw new ApiRequestError(
+      `${message} (HTTP ${response.status}, program ${programId})`,
+      response.status,
+    );
+  }
 }
 
 export async function saveProgram(

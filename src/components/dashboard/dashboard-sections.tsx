@@ -6,6 +6,7 @@ import {
   muted,
   ProgressBar,
 } from "@/components/dashboard/dashboard-ui";
+import { SavedProgramsList } from "@/components/dashboard/saved-programs-list";
 import {
   applicationProgress,
   formatShortDate,
@@ -112,6 +113,10 @@ export function SavedResearch({ data }: { data: DashboardData }) {
           </li>
         ))}
       </ul>
+      <SavedProgramsList
+        savedPrograms={data.savedPrograms}
+        applications={data.applications}
+      />
     </DashboardCard>
   );
 }

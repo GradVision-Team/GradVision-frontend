@@ -6,6 +6,8 @@ import { Heart, Search } from "lucide-react";
 
 import { FilterChip } from "@/components/search/filter-chip";
 import {
+  createApplication,
+  getApplicationProgramIds,
   getProfessorPapers,
   getSavedProgramIds,
   saveProgram,
@@ -20,6 +22,9 @@ type ProgramResultCardProps = {
   result: SearchProgramResult;
   saved?: boolean;
   onSave?: (programId: number) => void | Promise<void>;
+  started?: boolean;
+  starting?: boolean;
+  onStartApplication?: (programId: number) => void | Promise<void>;
 
   expandedProfessorId: number | null;
   papersByProfessor: Record<number, Paper[]>;
@@ -65,6 +70,13 @@ export function SearchPageContent() {
     number[]
   >([]);
 
+  const [applicationProgramIds, setApplicationProgramIds] =
+    useState<number[]>([]);
+
+  const [startingProgramId, setStartingProgramId] = useState<
+    number | null
+  >(null);
+
   const [expandedProfessorId, setExpandedProfessorId] =
     useState<number | null>(null);
 
@@ -97,9 +109,13 @@ export function SearchPageContent() {
             : undefined,
       });
 
-      const savedIds = await getSavedProgramIds();
+      const [savedIds, applicationIds] = await Promise.all([
+        getSavedProgramIds(),
+        getApplicationProgramIds(),
+      ]);
 
       setSavedProgramIds(savedIds);
+      setApplicationProgramIds(applicationIds);
       setPrograms(results);
 
     } catch (err) {
@@ -151,6 +167,31 @@ export function SearchPageContent() {
           ? err.message
           : "Unable to update saved program.",
       );
+    }
+  }
+
+  async function handleStartApplication(programId: number) {
+    if (applicationProgramIds.includes(programId)) {
+      return;
+    }
+
+    setStartingProgramId(programId);
+    setError(null);
+
+    try {
+      await createApplication(programId);
+      setApplicationProgramIds((currentIds) => [
+        ...currentIds,
+        programId,
+      ]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to start application.",
+      );
+    } finally {
+      setStartingProgramId(null);
     }
   }
 
@@ -362,6 +403,13 @@ export function SearchPageContent() {
                   program.program_id,
                 )}
                 onSave={handleSaveProgram}
+                started={applicationProgramIds.includes(
+                  program.program_id,
+                )}
+                starting={
+                  startingProgramId === program.program_id
+                }
+                onStartApplication={handleStartApplication}
                 expandedProfessorId={
                   expandedProfessorId
                 }
@@ -381,6 +429,9 @@ export function ProgramResultCard({
   result,
   saved = false,
   onSave,
+  started = false,
+  starting = false,
+  onStartApplication,
   expandedProfessorId,
   papersByProfessor,
   loadingProfessorId,
@@ -543,6 +594,23 @@ export function ProgramResultCard({
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-4">
+        <button
+          type="button"
+          disabled={started || starting}
+          onClick={() => {
+            void onStartApplication?.(result.program_id);
+          }}
+          className={`rounded-md bg-[var(--blue)] px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-50 ${focusRing}`}
+        >
+          {started
+            ? "Started"
+            : starting
+              ? "Starting…"
+              : "Start application"}
+        </button>
       </div>
     </article>
   );
