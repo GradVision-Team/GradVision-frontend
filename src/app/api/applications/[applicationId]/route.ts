@@ -6,7 +6,7 @@ import { STATEMENT_URL_ERROR, normalizeStatementUrl } from "@/lib/profile";
 
 /**
  * BFF for setting or clearing the statement link on an application.
- * Proxies to PATCH {NEXT_PUBLIC_API_URL}/applications/{application_id}
+ * Proxies to PATCH {API_URL}/applications/{application_id}
  * Body: { "statement_url": "https://..." | null }
  */
 export async function PATCH(

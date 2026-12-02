@@ -48,6 +48,7 @@ export function SignOutButton({
     <div className={cn("flex flex-col gap-1", className)}>
       <button
         type="button"
+        role="menuitem"
         onClick={() => void handleSignOut()}
         disabled={isSigningOut}
         aria-busy={isSigningOut}

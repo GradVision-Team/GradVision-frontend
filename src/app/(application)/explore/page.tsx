@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
 import { ApplicationPageHeader } from "@/components/application-page-header";
+import { SearchPageContent } from "@/components/search/search-page-content";
 import { renderProtectedApplicationPage } from "@/lib/auth/protected-page";
 
 export const metadata: Metadata = {
   title: "Explore",
-  description:
-    "Discover and compare graduate programs that match your interests and goals.",
+  description: "Find graduate programs and universities.",
 };
 
 export default function ExplorePage() {
@@ -14,8 +14,10 @@ export default function ExplorePage() {
     <main className="flex-1">
       <ApplicationPageHeader
         title="Explore"
-        description="Discover Graduate Opportunities that Match Your Interests"
+        description="Find graduate programs and universities."
       />
+
+      <SearchPageContent />
     </main>
   ));
 }

@@ -5,7 +5,7 @@ import { backendFetch, getBackendAuth } from "@/lib/auth/backend-request";
 
 /**
  * BFF for checking or unchecking a dashboard task.
- * Proxies to PATCH {NEXT_PUBLIC_API_URL}/tasks/{task_id}
+ * Proxies to PATCH {API_URL}/tasks/{task_id}
  */
 export async function PATCH(
   request: Request,
