@@ -51,3 +51,7 @@ Next.js also shows these automatically:
 
 To preview the dashboard without logging in or running the backend, add
 `NEXT_PUBLIC_USE_SAMPLE_DATA=true` to `.env.local`.
+
+## Running the full application with Docker
+
+See [DOCKER.md](./DOCKER.md)
