@@ -446,7 +446,7 @@ type SavedProgramSummary = {
 };
 
 export async function getSavedProgramIds(): Promise<number[]> {
-  const response = await fetch("/api/auth/saved-programs", {
+  const response = await fetch("/api/saved-programs", {
     method: "GET",
     headers: {
       Accept: "application/json",
@@ -469,7 +469,7 @@ export async function getSavedProgramIds(): Promise<number[]> {
 export async function saveProgram(
   programId: number,
 ): Promise<void> {
-  const response = await fetch("/api/auth/saved-programs", {
+  const response = await fetch("/api/saved-programs", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -501,7 +501,7 @@ export async function unsaveProgram(
   programId: number,
 ): Promise<void> {
   const response = await fetch(
-    `/api/auth/saved-programs/${programId}`,
+    `/api/saved-programs/${programId}`,
     {
       method: "DELETE",
       headers: {
