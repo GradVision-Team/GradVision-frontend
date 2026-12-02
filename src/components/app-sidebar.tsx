@@ -78,7 +78,7 @@ export function AppSidebar() {
   return (
     <>
       <aside
-        className="hidden w-56 shrink-0 flex-col border-r border-[var(--blue)] bg-[var(--cream)] px-4 py-6 md:flex"
+        className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col self-start border-r border-[var(--blue)] bg-[var(--cream)] px-4 py-6 md:flex"
         aria-label="Application"
       >
         <div className="mb-8 flex items-center gap-2 px-2">

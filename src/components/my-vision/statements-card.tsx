@@ -108,7 +108,7 @@ function StatementRow({ application, url, isSample, onSaved }: StatementRowProps
             ) : (
               <span className={cn("text-xs", muted)}>No link yet</span>
             )}
-            <EditButton label={`link for ${title}`} onClick={startEditing} />
+            <EditButton label={`statement link for ${title}`} onClick={startEditing} />
           </div>
         )}
       </div>

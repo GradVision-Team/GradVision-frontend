@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: "API URL is not configured. Set NEXT_PUBLIC_API_URL in .env.local.",
+        error: "API URL is not configured. Set API_URL in .env.local.",
       },
       { status: 500 },
     );

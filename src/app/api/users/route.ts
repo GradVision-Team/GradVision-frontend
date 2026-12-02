@@ -12,7 +12,7 @@ type RegisterRequestBody = {
 /**
  * BFF for user registration (signup).
  *
- * Proxies to: POST {NEXT_PUBLIC_API_URL}/users
+ * Proxies to: POST {API_URL}/users
  * Keeps the browser same-origin so production does not depend on backend CORS.
  */
 export async function POST(request: Request) {
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       {
         success: false,
         error:
-          "API URL is not configured. Set NEXT_PUBLIC_API_URL in .env.local.",
+          "API URL is not configured. Set API_URL in .env.local.",
       },
       { status: 500 },
     );
