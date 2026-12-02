@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Heart, Search } from "lucide-react";
 
@@ -77,7 +77,6 @@ export function SearchPageContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-
   async function runSearch(
     nextDegreeTypes = degreeType,
     nextLocations = location,
@@ -113,6 +112,12 @@ export function SearchPageContent() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    void runSearch();
+    // Initial unfiltered load only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSearch(
     event: FormEvent<HTMLFormElement>,
@@ -344,7 +349,7 @@ export function SearchPageContent() {
             !error &&
             programs.length === 0 && (
               <p className="text-[var(--blue)]">
-                Search for programs to see results.
+                No programs found.
               </p>
             )}
 

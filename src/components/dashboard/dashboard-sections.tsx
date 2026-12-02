@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BookOpen, FileText, Landmark, UserRound } from "lucide-react";
 
 import {
@@ -100,15 +99,7 @@ export function SavedResearch({ data }: { data: DashboardData }) {
 
   return (
     <DashboardCard aria-labelledby="saved-title">
-      <CardHeading
-        id="saved-title"
-        title="Saved research"
-        action={
-          <Link href="/explore" className="text-[11px] font-bold hover:underline">
-            Open library &rarr;
-          </Link>
-        }
-      />
+      <CardHeading id="saved-title" title="Saved research" />
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {categories.map(({ label, count, icon: Icon }) => (
           <li
