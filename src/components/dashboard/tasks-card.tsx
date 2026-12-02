@@ -7,12 +7,28 @@ import {
   DashboardCard,
   primaryButton,
 } from "@/components/dashboard/dashboard-ui";
-import { EmptyState } from "@/components/states/empty-state";
 import { Spinner } from "@/components/states/loading-state";
 import { formatShortDate, parseDate, type Task } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 
 const MAX_TASKS_SHOWN = 5;
+
+/** Local-only placeholders shown when the user has no tasks yet. */
+const EXAMPLE_TASKS: { title: string; dueInDays: number }[] = [
+  { title: "Draft statement of purpose", dueInDays: 7 },
+  { title: "Request recommendation letter", dueInDays: 14 },
+  { title: "Review program faculty list", dueInDays: 21 },
+];
+
+function dueDateFromOffset(days: number): string {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 function sortTasks(tasks: Task[]): Task[] {
   const time = (task: Task) =>
@@ -158,7 +174,37 @@ export function TasksCard({
       )}
 
       {shown.length === 0 ? (
-        <EmptyState text="No tasks yet. Add your first one." />
+        <div>
+          <p className="mb-2 text-[9px] tracking-wide text-[#667985] uppercase">
+            Example tasks
+          </p>
+          <ul className="flex flex-col gap-2.5">
+            {EXAMPLE_TASKS.map((task) => {
+              const exampleDue = dueDateFromOffset(task.dueInDays);
+              return (
+                <li key={task.title}>
+                  <div className="flex items-start gap-2.5">
+                    <input
+                      type="checkbox"
+                      disabled
+                      tabIndex={-1}
+                      className="mt-0.5 size-4 shrink-0 rounded-[3px] accent-[var(--blue)]"
+                      aria-hidden
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[11px] text-[#667985]">
+                        {task.title}
+                      </span>
+                      <span className="block text-[9px] text-[#a46a2a]">
+                        Due {formatShortDate(exampleDue)}
+                      </span>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {shown.map((task) => (
