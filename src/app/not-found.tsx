@@ -8,7 +8,7 @@ export default function NotFound() {
       <p>We couldn&apos;t find that page. It may have moved or never existed.</p>
       <Link
         href="/"
-        className="rounded-md border border-[var(--blue)] px-4 py-2 text-sm font-bold transition-colors hover:bg-[var(--blue)] hover:text-white"
+        className="rounded-md border border-[var(--blue)] px-4 py-2 text-sm font-bold transition-colors hover:bg-[var(--blue)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]"
       >
         Back to home
       </Link>

@@ -22,11 +22,11 @@ export class ApiRequestError extends Error {
   }
 }
 
-/** Local FastAPI default (used when NEXT_PUBLIC_API_URL is unset in development). */
+/** Local FastAPI default (used when API_URL is unset in development). */
 const DEFAULT_DEV_API_URL = "http://localhost:8000/api";
 
 /** Production FastAPI default (used when NEXT_PUBLIC_API_URL is unset in production). */
-const DEFAULT_PROD_API_URL = "https://gradvision-backend.onrender.com/api";
+const DEFAULT_PROD_API_URL = "https://gradvision-backend.fastapicloud.dev/api";
 
 /**
  * Server-side FastAPI base URL (must end with `/api`).
@@ -35,7 +35,7 @@ const DEFAULT_PROD_API_URL = "https://gradvision-backend.onrender.com/api";
  * Those BFF handlers call this URL to reach the real backend.
  */
 export function getApiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const configured = process.env.API_URL?.trim();
   const fallback =
     process.env.NODE_ENV === "production"
       ? DEFAULT_PROD_API_URL

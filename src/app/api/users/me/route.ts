@@ -9,7 +9,7 @@ import { extractUserIdFromAccessToken } from "@/lib/auth/session";
  * BFF for authenticated profile updates.
  *
  * Proxies to the verified backend route:
- *   PATCH {NEXT_PUBLIC_API_URL}/users/{id}
+ *   PATCH {API_URL}/users/{id}
  * which mounts as absolute path PATCH /api/users/{id}
  * (users router prefix="/users" + app include_router prefix="/api").
  */
@@ -52,7 +52,7 @@ export async function PATCH(request: Request) {
       {
         success: false,
         error:
-          "API URL is not configured. Set NEXT_PUBLIC_API_URL in .env.local.",
+          "API URL is not configured. Set API_URL in .env.local.",
       },
       { status: 500 },
     );

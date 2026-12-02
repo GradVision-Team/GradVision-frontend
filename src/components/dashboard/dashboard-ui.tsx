@@ -4,7 +4,7 @@ import type { Tone } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 
 // Colors taken from the Figma dashboard (Desktop - 15).
-export const muted = "text-[#667985]";
+export const muted = "text-[#4a5f6b]";
 
 const toneStyles: Record<Tone, { badge: string; bar: string }> = {
   green: { badge: "bg-[#e4eee5] text-[#4e755f]", bar: "bg-[#4e755f]" },

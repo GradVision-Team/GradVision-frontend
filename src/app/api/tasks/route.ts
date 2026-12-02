@@ -5,7 +5,7 @@ import { backendFetch, getBackendAuth } from "@/lib/auth/backend-request";
 
 /**
  * BFF for creating a dashboard task.
- * Proxies to POST {NEXT_PUBLIC_API_URL}/users/{id}/tasks/
+ * Proxies to POST {API_URL}/users/{id}/tasks/
  */
 export async function POST(request: Request) {
   const auth = await getBackendAuth();
