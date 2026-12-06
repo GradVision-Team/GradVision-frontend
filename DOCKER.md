@@ -1,62 +1,91 @@
-# Running GradVision locally with Docker
+# Running GradVision with Docker
 
-Runs the full stack (Next.js frontend, FastAPI backend, Postgres) with one command.
+Runs the full app (Next.js frontend, FastAPI backend, PostgreSQL database) with one command.
+You only need Docker. Nothing else has to be installed.
 
-**Prerequisite:** install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and make sure it's running.
+**Before you start:** install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and make sure it is running.
 
-## 1. Set up the folder
+## 1. Get the code
 
-Clone both repos into one folder, and put the team's shared `docker-compose.yml` in that folder, next to them:
+Put both repos in the same folder:
+
+```bash
+mkdir GradVision
+cd GradVision
+git clone https://github.com/GradVision-Team/GradVision-frontend.git
+git clone https://github.com/GradVision-Team/GradVision-backend.git
+```
+
+You should now have:
 
 ```
 GradVision/
-├── docker-compose.yml
-├── GradVision-frontend/
+├── GradVision-frontend/   (has docker-compose.yml)
 └── GradVision-backend/
 ```
 
-## 2. Create the backend secret
+If you downloaded the code as zip files instead, unzip them so the folders have these same names.
 
-Create `GradVision-backend/.env` with one line:
-
-```
-JWT_SECRET_KEY=any-long-random-string
-```
-
-To generate a random value:
+## 2. Start everything
 
 ```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(48))"
-```
-
-## 3. Start everything
-
-From the `GradVision/` folder:
-
-```bash
+cd GradVision-frontend
 docker compose up --build
 ```
 
-The first build takes a few minutes. It's ready when the backend logs show `Uvicorn running`.
+The first build takes a few minutes. Docker starts things in this order:
 
-## 4. Open the app
+1. **db**: the PostgreSQL database
+2. **backend**: runs the database migrations, adds sample universities and programs, then starts the API
+3. **frontend**: starts once the backend is ready
+
+## 3. Open the app
 
 - App: http://localhost:3000
 - API docs: http://localhost:8000/docs
 
-## 5. Stop it
+Create an account on the sign up page to try it.
+
+## 4. Stop it
+
+Press `Ctrl + C`, then:
 
 ```bash
 docker compose down
 ```
 
-Your data is kept between restarts. To wipe the database, use `docker compose down -v`.
+Your data is kept between restarts. To delete the database and start fresh, use `docker compose down -v`.
+
+## Settings you can change
+
+| Setting | Default | What it does |
+|---|---|---|
+| `JWT_SECRET_KEY` | a local test value | Secret used to sign login tokens. Set your own for anything public. |
+| `BACKEND_PATH` | `../GradVision-backend` | Where the backend folder is, if yours has another name. |
+
+Set them in a `.env` file next to `docker-compose.yml`, for example:
+
+```
+JWT_SECRET_KEY=any-long-random-string
+```
+
+To make a random secret: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
+
+## Run the tests against the Docker app
+
+With `docker compose up` running, in another terminal (needs Node.js):
+
+```bash
+npm install
+npx playwright install chromium
+npm run test:integration
+```
 
 ## Tips
 
 - After pulling new code, run `docker compose up --build` again so the images are rebuilt.
-- If startup fails with "port already in use", stop anything already running on ports 3000 or 8000, such as `npm run dev` or a local uvicorn.
-- To look at the database while it's running:
+- "Port already in use": stop anything else on ports 3000, 8000 or 5432 (like `npm run dev`, a local uvicorn, or a local Postgres).
+- To look at the database while it is running:
 
   ```bash
   docker compose exec db psql -U gradvision -d gradvision
