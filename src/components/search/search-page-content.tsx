@@ -86,8 +86,39 @@ export function SearchPageContent() {
   const [loadingProfessorId, setLoadingProfessorId] =
     useState<number | null>(null);
 
-  const [loading, setLoading] = useState(false);
+  // Starts as true because the page loads programs as soon as it opens.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Gets the programs plus which ones are saved or already applied to.
+  async function fetchResults(
+    searchText: string,
+    degreeTypes: DegreeType[],
+    locations: string[],
+  ) {
+    const results = await searchPrograms({
+      search: searchText.trim() || undefined,
+      location: locations.length > 0 ? locations : undefined,
+      degreeType: degreeTypes.length > 0 ? degreeTypes : undefined,
+    });
+
+    const [savedIds, applicationIds] = await Promise.all([
+      getSavedProgramIds(),
+      getApplicationProgramIds(),
+    ]);
+
+    return { results, savedIds, applicationIds };
+  }
+
+  function showResults(data: Awaited<ReturnType<typeof fetchResults>>) {
+    setSavedProgramIds(data.savedIds);
+    setApplicationProgramIds(data.applicationIds);
+    setPrograms(data.results);
+  }
+
+  function showError(err: unknown) {
+    setError(err instanceof Error ? err.message : "Unable to search programs.");
+  }
 
   async function runSearch(
     nextDegreeTypes = degreeType,
@@ -97,41 +128,35 @@ export function SearchPageContent() {
     setError(null);
 
     try {
-      const results = await searchPrograms({
-        search: query.trim() || undefined,
-        location:
-          nextLocations.length > 0
-            ? nextLocations
-            : undefined,
-        degreeType:
-          nextDegreeTypes.length > 0
-            ? nextDegreeTypes
-            : undefined,
-      });
-
-      const [savedIds, applicationIds] = await Promise.all([
-        getSavedProgramIds(),
-        getApplicationProgramIds(),
-      ]);
-
-      setSavedProgramIds(savedIds);
-      setApplicationProgramIds(applicationIds);
-      setPrograms(results);
-
+      showResults(await fetchResults(query, nextDegreeTypes, nextLocations));
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to search programs.",
-      );
+      showError(err);
     } finally {
       setLoading(false);
     }
   }
 
+  // Load all programs once when the page opens.
+  // State is only set after the data comes back, and is skipped if the user
+  // already left the page.
   useEffect(() => {
-    void runSearch();
-    // Initial unfiltered load only
+    let left = false;
+
+    fetchResults("", [], [])
+      .then((data) => {
+        if (!left) showResults(data);
+      })
+      .catch((err) => {
+        if (!left) showError(err);
+      })
+      .finally(() => {
+        if (!left) setLoading(false);
+      });
+
+    return () => {
+      left = true;
+    };
+    // Only on first load. Later searches go through runSearch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
