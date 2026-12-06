@@ -1,0 +1,73 @@
+# Runs all of GradVision with one command: the database, the backend and the frontend.
+#
+# Folder layout (clone both repos next to each other):
+#
+#   GradVision/
+#   ├── GradVision-frontend/   <- this file is here
+#   └── GradVision-backend/
+#
+# Then, from GradVision-frontend:   docker compose up --build
+# Full steps are in DOCKER.md.
+
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: gradvision
+      POSTGRES_PASSWORD: gradvision
+      POSTGRES_DB: gradvision
+    volumes:
+      - db-data:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gradvision -d gradvision"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # FastAPI backend
+  backend:
+    build:
+      # Path to the backend repo. Change it with BACKEND_PATH if your folder has another name.
+      context: ${BACKEND_PATH:-../GradVision-backend}
+    environment:
+      DATABASE_URL: postgresql://gradvision:gradvision@db:5432/gradvision
+      # Used to sign login tokens. This default is only for running locally.
+      # Set your own with JWT_SECRET_KEY=... or a .env file next to this one.
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-docker-secret-change-me-0123456789abcdef}
+      CORS_ORIGINS: http://localhost:3000
+    # Build the tables with the migrations first, then start the API.
+    # On first start the app also loads the sample universities and programs.
+    command: >
+      sh -c "uv run --no-sync alembic upgrade head &&
+             uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl, so use Python to check the API is answering.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # Next.js frontend
+  frontend:
+    build:
+      context: .
+    environment:
+      # The frontend server talks to the backend over Docker's network.
+      API_URL: http://backend:8000/api
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:
