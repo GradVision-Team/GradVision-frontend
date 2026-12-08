@@ -6,8 +6,8 @@ import { parseRorUniversities } from "@/lib/universities";
  * University lookup for the "current university" dropdown.
  *
  * Uses ROR (Research Organization Registry, https://ror.org), the official,
- * free registry of universities worldwide, so users pick real schools with
- * their full official names. Only education organizations are returned.
+ * free registry of universities, so users pick real schools with their full
+ * official names. Only education organizations in the United States are returned.
  */
 const ROR_URL = "https://api.ror.org/v2/organizations";
 
@@ -20,7 +20,11 @@ export async function GET(request: Request) {
 
   const url = new URL(ROR_URL);
   url.searchParams.set("query", query);
-  url.searchParams.set("filter", "types:education");
+  // US colleges and universities only.
+  url.searchParams.set(
+    "filter",
+    "types:education,locations.geonames_details.country_code:US",
+  );
 
   try {
     const response = await fetch(url, {

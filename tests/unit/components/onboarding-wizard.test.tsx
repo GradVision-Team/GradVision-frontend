@@ -31,7 +31,7 @@ function withUniversitySearch() {
       ? Promise.resolve(
           reply(200, {
             universities: [
-              { id: "ror-sdsu", label: SDSU, detail: "San Diego, United States" },
+              { id: "ror-sdsu", label: SDSU, detail: "San Diego, California" },
             ],
           }),
         )
@@ -107,7 +107,7 @@ describe("OnboardingWizard", () => {
 
     await userEvent.type(screen.getByLabelText("Current university"), "San Diego");
     const option = await screen.findByRole("option", { name: new RegExp(SDSU) });
-    expect(option).toHaveTextContent("San Diego, United States");
+    expect(option).toHaveTextContent("San Diego, California");
 
     await userEvent.click(option);
     expect(screen.getByLabelText("Current university")).toHaveValue(SDSU);
