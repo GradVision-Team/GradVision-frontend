@@ -3,6 +3,7 @@ import Image from "next/image";
 import { FeatureSection } from "@/components/landing/feature-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { LandingAuthButton } from "@/components/landing/landing-auth-button";
+import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingNavbar } from "@/components/landing/landing-navbar";
 import { inter, lora } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ export default function Home() {
   return (
     // Inter (body) / Lora (headings) for the whole landing page, matching the app.
     <div
+      id="top"
       className={cn(
         lora.variable,
         inter.variable,
@@ -68,6 +70,7 @@ export default function Home() {
         <FeatureSection />
         <HowItWorksSection />
       </main>
+      <LandingFooter />
     </div>
   );
 }
