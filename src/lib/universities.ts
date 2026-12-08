@@ -3,11 +3,16 @@ import type { ComboboxOption } from "@/components/combobox";
 const MAX_RESULTS = 10;
 
 // ROR files K-12 school districts under "education" too; users want colleges.
-const NOT_A_UNIVERSITY = /\b(school district|unified school|high school|elementary school)\b/i;
+const NOT_A_UNIVERSITY =
+  /\b(school district|unified school|high school|elementary school)\b/i;
 
 type RorName = { value?: unknown; types?: unknown };
 type RorLocation = {
-  geonames_details?: { name?: unknown; country_name?: unknown };
+  geonames_details?: {
+    name?: unknown;
+    country_subdivision_name?: unknown;
+    country_name?: unknown;
+  };
 };
 type RorItem = {
   id?: unknown;
@@ -19,13 +24,18 @@ function displayName(names: RorName[]): string | null {
   const official =
     names.find(
       (name) => Array.isArray(name.types) && name.types.includes("ror_display"),
-    ) ?? names.find((name) => Array.isArray(name.types) && name.types.includes("label"));
+    ) ??
+    names.find(
+      (name) => Array.isArray(name.types) && name.types.includes("label"),
+    );
   return typeof official?.value === "string" ? official.value : null;
 }
 
 function placeName(locations: RorLocation[]): string | undefined {
   const details = locations[0]?.geonames_details;
-  const parts = [details?.name, details?.country_name].filter(
+  // "San Diego, California"; falls back to the country if the state is missing.
+  const region = details?.country_subdivision_name ?? details?.country_name;
+  const parts = [details?.name, region].filter(
     (part): part is string => typeof part === "string" && part.length > 0,
   );
   return parts.length > 0 ? parts.join(", ") : undefined;
@@ -59,8 +69,12 @@ export function parseRorUniversities(data: unknown): ComboboxOption[] {
 }
 
 /** Client-side helper used by the university dropdown. */
-export async function searchUniversities(query: string): Promise<ComboboxOption[]> {
-  const response = await fetch(`/api/universities?q=${encodeURIComponent(query)}`);
+export async function searchUniversities(
+  query: string,
+): Promise<ComboboxOption[]> {
+  const response = await fetch(
+    `/api/universities?q=${encodeURIComponent(query)}`,
+  );
   if (!response.ok) throw new Error("Unable to search universities.");
   const data = (await response.json()) as { universities?: ComboboxOption[] };
   return data.universities ?? [];

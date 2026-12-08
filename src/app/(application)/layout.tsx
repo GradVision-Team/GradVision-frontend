@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/app-sidebar";
+import { SiteFooter } from "@/components/site-footer";
 import { inter, lora } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,8 @@ export default function ApplicationLayout({
           "flex min-h-screen flex-1 flex-col pb-20 font-[family-name:var(--font-inter)] text-[var(--blue)] md:pb-0",
         )}
       >
-        {children}
+        <div className="flex flex-1 flex-col">{children}</div>
+        <SiteFooter variant="app" />
       </div>
     </div>
   );
