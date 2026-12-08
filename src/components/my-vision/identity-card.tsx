@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { Combobox } from "@/components/combobox";
 import { muted } from "@/components/dashboard/dashboard-ui";
 import {
   EditableCard,
@@ -16,6 +17,8 @@ import {
   withPrimaryEducation,
   type EducationPayload,
 } from "@/lib/profile";
+import { searchMajors } from "@/lib/majors";
+import { searchUniversities } from "@/lib/universities";
 import { cn } from "@/lib/utils";
 
 type Identity = {
@@ -64,7 +67,7 @@ export function IdentityCard({
       major: draft.major.trim(),
     };
     if (!next.firstName || !next.lastName) return "Enter your first and last name.";
-    if (!next.university) return "Enter your university.";
+    if (!next.university) return "Pick your university from the list.";
 
     const education = withPrimaryEducation(saved.education, {
       university_name: next.university,
@@ -120,8 +123,29 @@ export function IdentityCard({
         <div className="grid gap-3 sm:grid-cols-2">
           {field("firstName", "First name", "given-name")}
           {field("lastName", "Last name", "family-name")}
-          {field("university", "University")}
-          {field("major", "Major")}
+          <Combobox
+            id={`${formId}-university`}
+            label="University"
+            placeholder="Start typing your university"
+            value={draft.university}
+            onChange={(university) => setDraft((current) => ({ ...current, university }))}
+            loadOptions={searchUniversities}
+            minQueryLength={2}
+            emptyMessage="No universities found. Try the full name."
+            inputClassName={fieldClassName}
+            labelClassName={fieldLabelClassName}
+          />
+          <Combobox
+            id={`${formId}-major`}
+            label="Major"
+            placeholder="Start typing your major"
+            value={draft.major}
+            onChange={(major) => setDraft((current) => ({ ...current, major }))}
+            loadOptions={searchMajors}
+            emptyMessage="No matching major. Try a broader name."
+            inputClassName={fieldClassName}
+            labelClassName={fieldLabelClassName}
+          />
         </div>
       }
     />

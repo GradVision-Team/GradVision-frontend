@@ -1,8 +1,11 @@
-import { AuthField } from "@/components/auth/auth-field";
+import { AuthField, authInputClassName } from "@/components/auth/auth-field";
+import { Combobox } from "@/components/combobox";
+import { searchMajors } from "@/lib/majors";
 import {
   getGraduationYearBounds,
   type OnboardingDraft,
 } from "@/lib/onboarding";
+import { searchUniversities } from "@/lib/universities";
 
 type StepAboutYouProps = {
   draft: OnboardingDraft;
@@ -28,28 +31,29 @@ export function StepAboutYou({
         </p>
       </div>
 
-      <AuthField
+      <Combobox
         id="onboarding-university"
         label="Current university"
-        name="universityName"
-        type="text"
-        autoComplete="organization"
-        placeholder="San Diego State University"
+        placeholder="Start typing, e.g. San Diego State"
         value={draft.universityName}
-        onChange={(event) => onChange({ universityName: event.target.value })}
+        onChange={(universityName) => onChange({ universityName })}
+        loadOptions={searchUniversities}
+        minQueryLength={2}
+        emptyMessage="No universities found. Try the full name."
+        inputClassName={authInputClassName}
         aria-describedby={errorId}
         aria-invalid={invalid}
       />
 
-      <AuthField
+      <Combobox
         id="onboarding-major"
         label="Current major"
-        name="major"
-        type="text"
-        autoComplete="off"
-        placeholder="Computer Engineering"
+        placeholder="Start typing, e.g. Computer Engineering"
         value={draft.major}
-        onChange={(event) => onChange({ major: event.target.value })}
+        onChange={(major) => onChange({ major })}
+        loadOptions={searchMajors}
+        emptyMessage="No matching major. Try a broader name."
+        inputClassName={authInputClassName}
         aria-describedby={errorId}
         aria-invalid={invalid}
       />
