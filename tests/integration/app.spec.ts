@@ -43,8 +43,11 @@ test("the user can log in and finish onboarding", async ({ page }) => {
   await expect(page).toHaveURL(/\/onboarding/);
 
   // Step 1: about you
-  await page.getByLabel("Current university").fill("San Diego State University");
-  await page.getByLabel("Current major").fill("Computer Engineering");
+  // Both fields are dropdowns: type to search, then pick an option from the list.
+  await page.getByLabel("Current university").fill("San Diego State");
+  await page.getByRole("option", { name: /San Diego State University/ }).first().click();
+  await page.getByLabel("Current major").fill("Computer Eng");
+  await page.getByRole("option", { name: "Computer Engineering", exact: true }).click();
   await page.getByLabel("Expected graduation year").fill(String(new Date().getFullYear() + 1));
   await page.getByRole("button", { name: "Continue" }).click();
 

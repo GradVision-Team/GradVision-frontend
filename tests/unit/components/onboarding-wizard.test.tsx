@@ -20,10 +20,43 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
+const SDSU = "San Diego State University";
+
+// The university dropdown searches /api/universities. Answer those calls here and
+// pass every other call to the test's own fetch mock, so its call list stays clean.
+function withUniversitySearch() {
+  const testFetch = globalThis.fetch;
+  const universityFetch = vi.fn((url: string, init?: RequestInit) =>
+    String(url).startsWith("/api/universities")
+      ? Promise.resolve(
+          reply(200, {
+            universities: [
+              { id: "ror-sdsu", label: SDSU, detail: "San Diego, United States" },
+            ],
+          }),
+        )
+      : testFetch(url, init),
+  );
+  vi.stubGlobal("fetch", universityFetch);
+  return () => vi.stubGlobal("fetch", testFetch);
+}
+
+async function pickUniversity() {
+  const restore = withUniversitySearch();
+  await userEvent.type(screen.getByLabelText("Current university"), "San Diego");
+  await userEvent.click(await screen.findByRole("option", { name: new RegExp(SDSU) }));
+  restore();
+}
+
+async function pickMajor(typed = "Computer Eng", major = "Computer Engineering") {
+  await userEvent.type(screen.getByLabelText("Current major"), typed);
+  await userEvent.click(await screen.findByRole("option", { name: major }));
+}
+
 // Fills in each step of the survey.
 async function fillStep1() {
-  await userEvent.type(screen.getByLabelText("Current university"), "SDSU");
-  await userEvent.type(screen.getByLabelText("Current major"), "Computer Engineering");
+  await pickUniversity();
+  await pickMajor();
   await userEvent.type(screen.getByLabelText("Expected graduation year"), nextYear);
   await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 }
@@ -41,16 +74,44 @@ async function fillStep3() {
 }
 
 describe("OnboardingWizard", () => {
-  it("shows an error if the university is only spaces", async () => {
+  it("does not accept a typed university that was not picked from the list", async () => {
     render(<OnboardingWizard />);
 
-    // The browser stops a fully empty form, so type spaces to reach our own check.
-    await userEvent.type(screen.getByLabelText("Current university"), "   ");
-    await userEvent.type(screen.getByLabelText("Current major"), "CompE");
+    await userEvent.type(screen.getByLabelText("Current university"), "SDSU");
+    await pickMajor();
     await userEvent.type(screen.getByLabelText("Expected graduation year"), nextYear);
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(screen.getByText("Enter your current university.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Pick your current university from the list."),
+    ).toBeInTheDocument();
+  });
+
+  it("does not accept a made-up major", async () => {
+    render(<OnboardingWizard />);
+
+    await pickUniversity();
+    await userEvent.type(screen.getByLabelText("Current major"), "Underwater Basket Stuff");
+    expect(
+      await screen.findByText("No matching major. Try a broader name."),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Expected graduation year"), nextYear);
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByText("Pick your current major from the list.")).toBeInTheDocument();
+  });
+
+  it("shows full university names with their location", async () => {
+    render(<OnboardingWizard />);
+    const restore = withUniversitySearch();
+
+    await userEvent.type(screen.getByLabelText("Current university"), "San Diego");
+    const option = await screen.findByRole("option", { name: new RegExp(SDSU) });
+    expect(option).toHaveTextContent("San Diego, United States");
+
+    await userEvent.click(option);
+    expect(screen.getByLabelText("Current university")).toHaveValue(SDSU);
+    restore();
   });
 
   it("goes through all 3 steps, saves the profile and opens the dashboard", async () => {
@@ -81,7 +142,7 @@ describe("OnboardingWizard", () => {
     expect(screen.getByText("Degree path")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByLabelText("Current university")).toHaveValue("SDSU");
+    expect(screen.getByLabelText("Current university")).toHaveValue(SDSU);
   });
 
   it("remembers progress after a reload", async () => {

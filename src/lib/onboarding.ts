@@ -14,6 +14,8 @@
  * - currently_attending: true
  */
 
+import { isKnownMajor } from "@/lib/majors";
+
 export const ONBOARDING_STORAGE_KEY = "gradvision.onboarding.draft";
 
 export const DEGREE_PATH_OPTIONS = ["Master's", "PhD", "Not sure"] as const;
@@ -101,10 +103,10 @@ export function validateOnboardingStep(
 ): string | null {
   if (step === 1) {
     if (!draft.universityName.trim()) {
-      return "Enter your current university.";
+      return "Pick your current university from the list.";
     }
-    if (!draft.major.trim()) {
-      return "Enter your current major.";
+    if (!isKnownMajor(draft.major)) {
+      return "Pick your current major from the list.";
     }
     if (draft.expectedGraduationYear === null) {
       return "Enter your expected graduation year.";

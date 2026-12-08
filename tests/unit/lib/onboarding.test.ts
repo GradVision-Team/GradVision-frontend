@@ -36,8 +36,15 @@ describe("validateOnboardingStep", () => {
   });
 
   it("step 1 asks for university, major and graduation year", () => {
-    expect(validateOnboardingStep(1, fullDraft({ universityName: "  " }))).toBe("Enter your current university.");
-    expect(validateOnboardingStep(1, fullDraft({ major: "" }))).toBe("Enter your current major.");
+    expect(validateOnboardingStep(1, fullDraft({ universityName: "  " }))).toBe(
+      "Pick your current university from the list.",
+    );
+    expect(validateOnboardingStep(1, fullDraft({ major: "" }))).toBe(
+      "Pick your current major from the list.",
+    );
+    expect(validateOnboardingStep(1, fullDraft({ major: "comp sci lol" }))).toBe(
+      "Pick your current major from the list.",
+    );
     expect(validateOnboardingStep(1, fullDraft({ expectedGraduationYear: null }))).toBe(
       "Enter your expected graduation year.",
     );
