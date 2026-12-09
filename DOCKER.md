@@ -62,6 +62,9 @@ Your data is kept between restarts. To delete the database and start fresh, use 
 |---|---|---|
 | `JWT_SECRET_KEY` | a local test value | Secret used to sign login tokens. Set your own for anything public. |
 | `BACKEND_PATH` | `../GradVision-backend` | Where the backend folder is, if yours has another name. |
+| `EMAIL_BACKEND` | `console` | `console` prints emails in the backend logs. `brevo` sends them for real. |
+| `BREVO_API_KEY` | none | Brevo API key. Needed only for `brevo`. |
+| `EMAIL_FROM` | none | Sender address verified in Brevo. Needed only for `brevo`. |
 
 Set them in a `.env` file next to `docker-compose.yml`, for example:
 

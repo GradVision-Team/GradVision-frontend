@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { proxyAuthPost, readJsonBody } from "@/lib/server/proxy-auth-post";
+import { clearAuthCookies } from "@/lib/auth-cookies";
 
 /**
  * BFF for "reset password".
@@ -21,11 +22,17 @@ export async function POST(request: Request) {
     );
   }
 
-  return proxyAuthPost(
+  const response = await proxyAuthPost(
     "/auth/reset-password",
     { token, new_password: newPassword },
     {
       400: "This reset link is invalid or has expired. Please request a new one.",
     },
   );
+
+  if (response.ok) {
+    clearAuthCookies(response); // a successful reset should clear auth cookies
+  }
+
+  return response;
 }

@@ -23,7 +23,7 @@ function reply(status: number, body?: unknown) {
 }
 
 beforeEach(() => {
-  router.push.mockClear();
+  router.replace.mockClear();
 });
 
 describe("ForgotPasswordForm", () => {
@@ -115,7 +115,7 @@ describe("ResetPasswordForm", () => {
       token: "abc123",
       new_password: "Newpassword1!",
     });
-    expect(router.push).toHaveBeenCalledWith("/login?reset=1");
+    expect(router.replace).toHaveBeenCalledWith("/login?reset=1");
   });
 
   it("stops when the passwords do not match", async () => {
@@ -154,7 +154,7 @@ describe("ResetPasswordForm", () => {
       "href",
       "/forgot-password",
     );
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("shows the invalid link message when there is no token", () => {

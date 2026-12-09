@@ -90,4 +90,51 @@ describe("POST /api/auth/reset-password", () => {
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  describe("auth cookies", () => {
+    const validRequest = () =>
+      jsonRequest({ token: "abc123", new_password: "Newpassword1!" });
+
+    it("clears both login cookies after a successful reset", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(backendReply(200)));
+
+      const response = await resetPassword(validRequest());
+
+      const setCookies = response.headers.getSetCookie();
+      for (const name of ["access_token", "refresh_token"]) {
+        const cookie = setCookies.find((value) => value.startsWith(`${name}=;`));
+        expect(cookie, `${name} should be cleared`).toBeDefined();
+        expect(cookie).toMatch(/Max-Age=0/i);
+        expect(cookie).toMatch(/HttpOnly/i);
+        expect(cookie).toMatch(/Path=\//i);
+      }
+    });
+
+    it("keeps the login cookies when the token is invalid", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(backendReply(400)));
+
+      const response = await resetPassword(validRequest());
+
+      expect(response.status).toBe(400);
+      expect(response.headers.getSetCookie()).toEqual([]);
+    });
+
+    it("keeps the login cookies when the backend cannot be reached", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+
+      const response = await resetPassword(validRequest());
+
+      expect(response.status).toBe(503);
+      expect(response.headers.getSetCookie()).toEqual([]);
+    });
+
+    it("keeps the login cookies when the request is missing fields", async () => {
+      vi.stubGlobal("fetch", vi.fn());
+
+      const response = await resetPassword(jsonRequest({ token: "abc123" }));
+
+      expect(response.status).toBe(400);
+      expect(response.headers.getSetCookie()).toEqual([]);
+    });
+  });
 });

@@ -74,7 +74,7 @@ export function ResetPasswordForm({ token = "" }: ResetPasswordFormProps) {
 
     try {
       await resetPassword({ token: token.trim(), new_password: password });
-      router.push("/login?reset=1");
+      router.replace("/login?reset=1");
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 400) {
         setIsLinkInvalid(true);
