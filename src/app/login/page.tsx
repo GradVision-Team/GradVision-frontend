@@ -10,16 +10,20 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ registered?: string }>;
+  searchParams: Promise<{ registered?: string; reset?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { registered } = await searchParams;
+  const { registered, reset } = await searchParams;
   const showRegisteredMessage = registered === "1";
+  const showPasswordResetMessage = reset === "1";
 
   return (
     <AuthPageShell tagline="Sign in - Start planning your future today">
-      <LoginForm showRegisteredMessage={showRegisteredMessage} />
+      <LoginForm
+        showRegisteredMessage={showRegisteredMessage}
+        showPasswordResetMessage={showPasswordResetMessage}
+      />
     </AuthPageShell>
   );
 }
