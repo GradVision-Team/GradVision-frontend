@@ -62,9 +62,6 @@ Your data is kept between restarts. To delete the database and start fresh, use 
 |---|---|---|
 | `JWT_SECRET_KEY` | a local test value | Secret used to sign login tokens. Set your own for anything public. |
 | `BACKEND_PATH` | `../GradVision-backend` | Where the backend folder is, if yours has another name. |
-| `EMAIL_BACKEND` | `console` | `console` prints emails in the backend logs. `brevo` sends them for real. |
-| `BREVO_API_KEY` | none | Brevo API key. Needed only for `brevo`. |
-| `EMAIL_FROM` | none | Sender address verified in Brevo. Needed only for `brevo`. |
 
 Set them in a `.env` file next to `docker-compose.yml`, for example:
 
@@ -73,6 +70,18 @@ JWT_SECRET_KEY=any-long-random-string
 ```
 
 To make a random secret: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
+
+### Sending real emails
+
+The backend reads its email settings from its own `.env` file (`GradVision-backend/.env`), the same one you use when running the backend without Docker. No extra flags are needed.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `EMAIL_BACKEND` | `console` | `console` prints emails in the backend logs. `brevo` sends them for real. |
+| `BREVO_API_KEY` | none | Brevo API key. Needed only for `brevo`. |
+| `EMAIL_FROM` | none | Sender address verified in Brevo. Needed only for `brevo`. |
+
+If the backend has no `.env`, emails are printed in the backend logs. Docker always uses its own database, login secret, CORS and frontend URL settings, even if the backend's `.env` sets them.
 
 ## Run the tests against the Docker app
 

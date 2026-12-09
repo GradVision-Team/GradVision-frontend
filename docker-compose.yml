@@ -32,16 +32,18 @@ services:
     build:
       # Path to the backend repo. Change it with BACKEND_PATH if your folder has another name.
       context: ${BACKEND_PATH:-../GradVision-backend}
+    # Email settings (EMAIL_BACKEND, BREVO_API_KEY, EMAIL_FROM) come from the backend's
+    # own .env file, if it has one. Without them, emails are printed in the backend logs.
+    # The values under "environment" below always win over that file.
+    env_file:
+      - path: ${BACKEND_PATH:-../GradVision-backend}/.env
+        required: false
     environment:
       DATABASE_URL: postgresql://gradvision:gradvision@db:5432/gradvision
       # Used to sign login tokens. This default is only for running locally.
       # Set your own with JWT_SECRET_KEY=... or a .env file next to this one.
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-docker-secret-change-me-0123456789abcdef}
       CORS_ORIGINS: http://localhost:3000
-      # Email. "console" prints emails in the backend logs; "brevo" sends them for real.
-      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
-      BREVO_API_KEY: ${BREVO_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-}
       FRONTEND_URL: http://localhost:3000
     # Build the tables with the migrations first, then start the API.
     # On first start the app also loads the sample universities and programs.
