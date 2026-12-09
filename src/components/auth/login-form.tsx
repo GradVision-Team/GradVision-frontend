@@ -13,9 +13,13 @@ import { ApiRequestError, loginUser } from "@/lib/api";
 
 type LoginFormProps = {
   showRegisteredMessage?: boolean;
+  showPasswordResetMessage?: boolean;
 };
 
-export function LoginForm({ showRegisteredMessage = false }: LoginFormProps) {
+export function LoginForm({
+  showRegisteredMessage = false,
+  showPasswordResetMessage = false,
+}: LoginFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -64,6 +68,12 @@ export function LoginForm({ showRegisteredMessage = false }: LoginFormProps) {
         </AuthFormAlert>
       ) : null}
 
+      {showPasswordResetMessage ? (
+        <AuthFormAlert variant="success">
+          Password updated. Please sign in with your new password.
+        </AuthFormAlert>
+      ) : null}
+
       {errorMessage ? (
         <AuthFormAlert variant="error">{errorMessage}</AuthFormAlert>
       ) : null}
@@ -84,6 +94,11 @@ export function LoginForm({ showRegisteredMessage = false }: LoginFormProps) {
         autoComplete="current-password"
         placeholder="Enter your password"
       />
+      <p className="-mt-3 text-right text-sm">
+        <Link href="/forgot-password" className="font-medium hover:opacity-80">
+          Forgot password?
+        </Link>
+      </p>
 
       <AuthSubmitButton disabled={isSubmitting}>
         {isSubmitting ? "Signing in…" : "Sign in"}

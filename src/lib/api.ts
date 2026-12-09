@@ -582,3 +582,50 @@ export async function unsaveProgram(
     );
   }
 }
+async function postAuthJson(url: string, payload: unknown): Promise<void> {
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new ApiRequestError(
+      "Unable to reach the server. Check your connection and try again.",
+    );
+  }
+
+  let data: unknown = null;
+
+  try {
+    data = await response.json();
+  } catch {
+    // Empty or non-JSON body.
+  }
+
+  if (response.ok) {
+    return;
+  }
+
+  throw new ApiRequestError(getApiErrorMessage(data), response.status);
+}
+
+/** Asks the backend to email a reset link. Same reply whether or not the email exists. */
+export function requestPasswordReset(email: string): Promise<void> {
+  return postAuthJson("/api/auth/forgot-password", { email });
+}
+
+export type ResetPasswordPayload = {
+  token: string;
+  new_password: string;
+};
+
+/** Sets a new password using the token from the reset email link. */
+export function resetPassword(payload: ResetPasswordPayload): Promise<void> {
+  return postAuthJson("/api/auth/reset-password", payload);
+}
