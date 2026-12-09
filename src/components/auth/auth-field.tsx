@@ -1,5 +1,9 @@
+"use client";
+
+import { Eye, EyeOff } from "lucide-react";
+import { useState, type InputHTMLAttributes } from "react";
+
 import { cn } from "@/lib/utils";
-import type { InputHTMLAttributes } from "react";
 
 type AuthFieldProps = {
   id: string;
@@ -31,44 +35,58 @@ export const authInputClassName = cn(
 export function AuthField({
   id,
   label,
-  name,
   type,
-  autoComplete,
   required = true,
-  minLength,
-  placeholder,
-  value,
-  defaultValue,
-  onChange,
-  min,
-  max,
-  inputMode,
-  "aria-describedby": ariaDescribedBy,
-  "aria-invalid": ariaInvalid,
+  ...inputProps
 }: AuthFieldProps) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
+
+  const inputType = isPassword
+    ? showPassword
+      ? "text"
+      : "password"
+    : type;
+
+  const toggleLabel = `${
+    showPassword ? "Hide" : "Show"
+  } ${label.toLowerCase()}`;
+
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-base font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        required={required}
-        minLength={minLength}
-        placeholder={placeholder}
-        value={value}
-        defaultValue={defaultValue}
-        onChange={onChange}
-        min={min}
-        max={max}
-        inputMode={inputMode}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid}
-        className={authInputClassName}
-      />
+
+      <div className="relative">
+        <input
+          {...inputProps}
+          id={id}
+          type={inputType}
+          required={required}
+          className={cn(
+            authInputClassName,
+            isPassword && "pr-12",
+          )}
+        />
+
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((visible) => !visible)}
+            aria-label={toggleLabel}
+            aria-controls={id}
+            title={toggleLabel}
+            className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-[var(--blue)] hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--blue)]"
+          >
+            {showPassword ? (
+              <EyeOff className="size-5" aria-hidden="true" />
+            ) : (
+              <Eye className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
