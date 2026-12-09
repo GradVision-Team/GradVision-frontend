@@ -38,6 +38,11 @@ services:
       # Set your own with JWT_SECRET_KEY=... or a .env file next to this one.
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-docker-secret-change-me-0123456789abcdef}
       CORS_ORIGINS: http://localhost:3000
+      # Email. "console" prints emails in the backend logs; "brevo" sends them for real.
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      FRONTEND_URL: http://localhost:3000
     # Build the tables with the migrations first, then start the API.
     # On first start the app also loads the sample universities and programs.
     command: >
