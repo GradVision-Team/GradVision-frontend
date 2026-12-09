@@ -10,6 +10,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { AuthFormAlert } from "@/components/auth/auth-form-alert";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { ApiRequestError, registerUser } from "@/lib/api";
+import { getPasswordErrors } from "@/lib/password-policy";
 
 export function SignupForm() {
   const router = useRouter();
@@ -38,6 +39,22 @@ export function SignupForm() {
 
     if (!firstName || !lastName) {
       setErrorMessage("First and last name cannot be empty.");
+      return;
+    }
+
+    const passwordErrors = getPasswordErrors(password);
+
+    if (passwordErrors.length > 0) {
+      setErrorMessage(passwordErrors.join(" "));
+      return;
+    }
+
+    const confirmPassword = String(
+      formData.get("confirmPassword") ?? "",
+    );
+
+    if (password !== confirmPassword) {
+      setErrorMessage("Passwords do not match.");
       return;
     }
 
@@ -102,6 +119,16 @@ export function SignupForm() {
         type="password"
         autoComplete="new-password"
         placeholder="Create a password"
+        aria-describedby="signup-password-help"
+      />
+
+      <AuthField
+        id="signup-confirm-password"
+        label="Confirm password"
+        name="confirmPassword"
+        type="password"
+        autoComplete="new-password"
+        placeholder="Confirm your password"
       />
 
       <AuthSubmitButton disabled={isSubmitting}>

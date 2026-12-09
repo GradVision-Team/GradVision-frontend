@@ -69,12 +69,28 @@ describe("LoginForm", () => {
 });
 
 describe("SignupForm", () => {
-  async function fillIn(first: string, last: string) {
-    await userEvent.type(screen.getByLabelText("First name"), first);
-    await userEvent.type(screen.getByLabelText("Last name"), last);
-    await userEvent.type(screen.getByLabelText("Email"), "lika@sdsu.edu");
-    await userEvent.type(screen.getByLabelText("Password"), "longpassword");
-    await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+  async function fillIn(
+    first: string,
+    last: string,
+    password = "Longpassword1!",
+    confirmPassword = password,
+  ) {
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText("First name"), first);
+    await user.type(screen.getByLabelText("Last name"), last);
+    await user.type(screen.getByLabelText("Email"), "lika@sdsu.edu");
+    await user.type(screen.getByLabelText("Password"), password);
+    await user.type(
+      screen.getByLabelText("Confirm password"),
+      confirmPassword,
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Create account" }),
+    );
+
+    return user;
   }
 
   it("creates the account and goes to the login page", async () => {
@@ -88,7 +104,7 @@ describe("SignupForm", () => {
       first_name: "Lika",
       last_name: "Surguladze",
       email: "lika@sdsu.edu",
-      password: "longpassword",
+      password: "Longpassword1!",
     });
     expect(router.push).toHaveBeenCalledWith("/login?registered=1");
   });
@@ -112,5 +128,82 @@ describe("SignupForm", () => {
 
     expect(await screen.findByText("Email already registered.")).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("rejects mismatched passwords without sending a request", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SignupForm />);
+
+    // Both passwords satisfy the policy, isolating the mismatch check.
+    await fillIn(
+      "Lika",
+      "Surguladze",
+      "Longpassword1!",
+      "DifferentPassword1!",
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Passwords do not match.",
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Create account" }),
+    ).toBeEnabled();
+  });
+
+  it.each([
+    ["too short", "Ab1!xyz", "at least 8 characters"],
+    ["no uppercase", "abcdef1!", "uppercase letter"],
+    ["no number", "Abcdefg!", "number"],
+    ["no special character", "Abcdefg1", "special character"],
+  ])(
+    "rejects a weak password: %s",
+    async (_name, password, expectedMessage) => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      render(<SignupForm />);
+
+      // Confirmation matches, isolating password-policy validation.
+      await fillIn("Lika", "Surguladze", password, password);
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        expectedMessage,
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(router.push).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole("button", { name: "Create account" }),
+      ).toBeEnabled();
+    },
+  );
+
+  it("allows submission after correcting a mismatch", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      reply(201, { success: true }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SignupForm />);
+
+    const user = await fillIn(
+      "Lika",
+      "Surguladze",
+      "Longpassword1!",
+      "DifferentPassword1!",
+    );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const confirmation = screen.getByLabelText("Confirm password");
+    await user.clear(confirmation);
+    await user.type(confirmation, "Longpassword1!");
+    await user.click(
+      screen.getByRole("button", { name: "Create account" }),
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith("/login?registered=1");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
